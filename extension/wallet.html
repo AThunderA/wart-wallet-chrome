@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>WART Wallet</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <img src="circle_yellow.png" width="38" height="38" alt="" /><b>WART</b
+      ><span class="tag">BETA 0.1</span><span class="space"></span
+      ><small>Legacy mainnet</small><button id="lock" hidden>Lock</button>
+    </header>
+    <main>
+      <p class="warning">
+        Unofficial beta · Real transfers. Use a disposable account only.
+      </p>
+      <section id="gate">
+        <h1>Your wallet</h1>
+        <p>Keys stay on this device. Back up each account separately.</p>
+        <div id="choices"></div>
+        <div id="setup" hidden>
+          <label
+            >Account name<input
+              id="name"
+              maxlength="24"
+              placeholder="My wallet"
+              autocomplete="off"
+          /></label>
+          <label id="keylabel" hidden
+            >Private key · 64 hex characters<input
+              id="secret"
+              type="password"
+              autocomplete="off"
+              spellcheck="false"
+          /></label>
+          <label id="filelabel" hidden
+            >Encrypted WRT3 file<input
+              type="file"
+              id="file"
+              accept=".wartbackup"
+          /></label>
+          <label id="pwdlabel"
+            >Wallet password<input
+              id="pwd"
+              type="password"
+              autocomplete="new-password"
+              maxlength="256"
+          /></label>
+          <label id="againlabel"
+            >Repeat password<input
+              id="again"
+              type="password"
+              autocomplete="new-password"
+              maxlength="256"
+          /></label>
+          <p id="hint"></p>
+          <div class="row">
+            <button id="cancel">Back</button
+            ><button class="primary" id="go">Unlock</button>
+          </div>
+        </div>
+      </section>
+      <section id="wallet" hidden>
+        <div class="row">
+          <h2 id="nickname"></h2>
+          <button id="switch">Switch account</button>
+        </div>
+        <div class="hero">
+          <div class="row">
+            <b>AVAILABLE BALANCE</b><button id="refresh">Refresh</button>
+          </div>
+          <div class="number">
+            <span id="balance">—</span> <small>WART</small>
+          </div>
+          <div id="network">Checking both nodes…</div>
+        </div>
+        <div id="reminder" class="warning" hidden>
+          Save an encrypted backup before receiving funds. Removing the
+          extension deletes local data.
+        </div>
+        <div id="pending" hidden>
+          <b id="state"></b><code id="hash"></code><small id="progress"></small
+          ><button id="copyhash">Copy ID</button>
+        </div>
+        <nav>
+          <button id="receive">Receive</button><button id="send">Send</button
+          ><button id="history">Activity</button
+          ><button id="manage">Manage</button>
+        </nav>
+        <div id="receivePanel" class="panel">
+          <canvas id="qr" aria-label="Receive address QR"></canvas>
+          <div>
+            <small>YOUR WART ADDRESS</small><code id="addr"></code
+            ><button id="copy">Copy address</button>
+          </div>
+        </div>
+        <div id="sendPanel" class="panel" hidden>
+          <label
+            >Recipient<input
+              id="to"
+              spellcheck="false"
+              autocomplete="off"
+              maxlength="48"
+              placeholder="48-character WART address"
+          /></label>
+          <label>Amount · WART</label>
+          <div class="row">
+            <input
+              id="amount"
+              inputmode="decimal"
+              placeholder="0.00"
+              autocomplete="off"
+            /><button id="max">Max</button>
+          </div>
+          <p id="fee">Checking fee…</p>
+          <button class="primary" id="review">Review payment</button>
+        </div>
+        <div id="historyPanel" class="panel" hidden>
+          <small>Latest 15 entries · Single node</small>
+          <div id="rows"></div>
+        </div>
+        <div id="managePanel" class="panel" hidden>
+          <label
+            >Lock after inactivity<select id="timeout">
+              <option value="2">2 minutes</option>
+              <option value="5">5 minutes</option>
+              <option value="15">15 minutes</option>
+            </select></label
+          >
+          <p>
+            Keep the encrypted file and password separate. This wallet does not
+            use a seed phrase. Pending holds and preferences stay on this
+            device.
+          </p>
+          <button class="primary" id="backup">Export .wartbackup</button
+          ><label
+            >Check your downloaded copy<input
+              type="file"
+              id="verifyFile"
+              accept=".wartbackup" /></label
+          ><button id="verify">Verify file</button>
+        </div>
+      </section>
+      <p role="status" id="notice"></p>
+      <footer>
+        Two public nodes can see your IP and address when you unlock. No website
+        access or DApp connections.
+      </footer>
+    </main>
+    <dialog id="confirm">
+      <h2>Confirm payment</h2>
+      <small>RECIPIENT</small><code id="target"></code>
+      <div class="line">Amount <b id="pay"></b></div>
+      <div class="line">Network fee <b id="cost"></b></div>
+      <div class="line">Total <b id="total"></b></div>
+      <p>This mainnet payment cannot be undone.</p>
+      <div class="row">
+        <button id="back">Cancel</button
+        ><button id="approve" class="primary">Confirm &amp; send</button>
+      </div>
+    </dialog>
+    <script src="wallet.js" defer></script>
+  </body>
+</html>
