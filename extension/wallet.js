@@ -1718,10 +1718,10 @@
     }
   });
 
-  // ../WartChrome/node_modules/@noble/hashes/esm/crypto.js
+  // node_modules/@noble/hashes/esm/crypto.js
   var crypto2 = typeof globalThis === "object" && "crypto" in globalThis ? globalThis.crypto : void 0;
 
-  // ../WartChrome/node_modules/@noble/hashes/esm/utils.js
+  // node_modules/@noble/hashes/esm/utils.js
   function isBytes(a) {
     return a instanceof Uint8Array || ArrayBuffer.isView(a) && a.constructor.name === "Uint8Array";
   }
@@ -1899,7 +1899,7 @@
     throw new Error("crypto.getRandomValues must be defined");
   }
 
-  // ../WartChrome/node_modules/@noble/hashes/esm/_md.js
+  // node_modules/@noble/hashes/esm/_md.js
   function setBigUint64(view, byteOffset, value, isLE2) {
     if (typeof view.setBigUint64 === "function")
       return view.setBigUint64(byteOffset, value, isLE2);
@@ -2019,7 +2019,7 @@
     1541459225
   ]);
 
-  // ../WartChrome/node_modules/@noble/hashes/esm/sha2.js
+  // node_modules/@noble/hashes/esm/sha2.js
   var SHA256_K = /* @__PURE__ */ Uint32Array.from([
     1116352408,
     1899447441,
@@ -2159,7 +2159,7 @@
   };
   var sha256 = /* @__PURE__ */ createHasher(() => new SHA256());
 
-  // ../WartChrome/node_modules/@noble/hashes/esm/hmac.js
+  // node_modules/@noble/hashes/esm/hmac.js
   var HMAC = class extends Hash {
     constructor(hash, _key) {
       super();
@@ -2227,7 +2227,7 @@
   var hmac = (hash, key, message) => new HMAC(hash, key).update(message).digest();
   hmac.create = (hash, key) => new HMAC(hash, key);
 
-  // ../WartChrome/node_modules/@noble/curves/esm/utils.js
+  // node_modules/@noble/curves/esm/utils.js
   var _0n = /* @__PURE__ */ BigInt(0);
   var _1n = /* @__PURE__ */ BigInt(1);
   function _abool2(value, title = "") {
@@ -2380,7 +2380,7 @@
     };
   }
 
-  // ../WartChrome/node_modules/@noble/curves/esm/abstract/modular.js
+  // node_modules/@noble/curves/esm/abstract/modular.js
   var _0n2 = BigInt(0);
   var _1n2 = BigInt(1);
   var _2n = /* @__PURE__ */ BigInt(2);
@@ -2725,7 +2725,7 @@
     return isLE2 ? numberToBytesLE(reduced, fieldLen) : numberToBytesBE(reduced, fieldLen);
   }
 
-  // ../WartChrome/node_modules/@noble/curves/esm/abstract/curve.js
+  // node_modules/@noble/curves/esm/abstract/curve.js
   var _0n3 = BigInt(0);
   var _1n3 = BigInt(1);
   function negateCt(condition, item) {
@@ -3003,7 +3003,7 @@
     return { CURVE, Fp, Fn };
   }
 
-  // ../WartChrome/node_modules/@noble/curves/esm/abstract/weierstrass.js
+  // node_modules/@noble/curves/esm/abstract/weierstrass.js
   var divNearest = (num, den) => (num + (num >= 0 ? den : -den) / _2n2) / den;
   function _splitEndoScalar(k, basis, n) {
     const [[a1, b1], [a2, b2]] = basis;
@@ -4017,13 +4017,13 @@
     return _ecdsa_new_output_to_legacy(c, signs);
   }
 
-  // ../WartChrome/node_modules/@noble/curves/esm/_shortw_utils.js
+  // node_modules/@noble/curves/esm/_shortw_utils.js
   function createCurve(curveDef, defHash) {
     const create = (hash) => weierstrass({ ...curveDef, hash });
     return { ...create(defHash), create };
   }
 
-  // ../WartChrome/node_modules/@noble/curves/esm/secp256k1.js
+  // node_modules/@noble/curves/esm/secp256k1.js
   var secp256k1_CURVE = {
     p: BigInt("0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffc2f"),
     n: BigInt("0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141"),
@@ -4066,10 +4066,10 @@
   var Fpk1 = Field(secp256k1_CURVE.p, { sqrt: sqrtMod });
   var secp256k1 = createCurve({ ...secp256k1_CURVE, Fp: Fpk1, lowS: true, endo: secp256k1_ENDO }, sha256);
 
-  // ../WartChrome/node_modules/@noble/hashes/esm/sha256.js
+  // node_modules/@noble/hashes/esm/sha256.js
   var sha2562 = sha256;
 
-  // ../WartChrome/node_modules/@noble/hashes/esm/legacy.js
+  // node_modules/@noble/hashes/esm/legacy.js
   var Rho160 = /* @__PURE__ */ Uint8Array.from([
     7,
     4,
@@ -4187,10 +4187,10 @@
   };
   var ripemd160 = /* @__PURE__ */ createHasher(() => new RIPEMD160());
 
-  // ../WartChrome/node_modules/@noble/hashes/esm/ripemd160.js
+  // node_modules/@noble/hashes/esm/ripemd160.js
   var ripemd1602 = ripemd160;
 
-  // ../WartChrome/node_modules/@noble/hashes/esm/pbkdf2.js
+  // node_modules/@noble/hashes/esm/pbkdf2.js
   function pbkdf2Init(hash, _password, _salt, _opts) {
     ahash(hash);
     const opts = checkOpts({ dkLen: 32, asyncTick: 10 }, _opts);
@@ -4235,7 +4235,7 @@
     return pbkdf2Output(PRF, PRFSalt, DK, prfW, u);
   }
 
-  // ../WartChrome/node_modules/@noble/hashes/esm/scrypt.js
+  // node_modules/@noble/hashes/esm/scrypt.js
   function XorAndSalsa(prev, pi, input2, ii, out, oi) {
     let y00 = prev[pi++] ^ input2[ii++], y01 = prev[pi++] ^ input2[ii++];
     let y02 = prev[pi++] ^ input2[ii++], y03 = prev[pi++] ^ input2[ii++];
