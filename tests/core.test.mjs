@@ -73,7 +73,13 @@ test("dual nodes require matching pins and balances, use lower confirmation coun
     else if (path.startsWith("/transaction/lookup/")) {
       if (mode === "missing" || (mode === "split" && b))
         return Response.json({ code: 57, error: "not found" });
-      data = { transaction: { ...tx, confirmations: b ? mode : 5 } };
+      data = {
+        transaction: {
+          ...tx,
+          blockHeight: mode === 0 ? 0 : tx.blockHeight,
+          confirmations: mode === 0 ? 0 : b ? mode : 5,
+        },
+      };
     } else if (path.endsWith("/hash")) data = { hash: pin };
     else throw Error("Unexpected endpoint");
     return Response.json({ code: 0, data });

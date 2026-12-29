@@ -1,6 +1,6 @@
 import sys,os,tempfile,subprocess
 from pathlib import Path
-sys.path.insert(0,str(Path('../mac50').resolve()))
+sys.path.insert(0,str(Path('../mac51').resolve()))
 import wallet as w
 with tempfile.TemporaryDirectory() as folder:
  for i in range(4):

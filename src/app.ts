@@ -13,7 +13,14 @@ import {
   validate,
   type Quote,
 } from "./core.ts";
-import { quote, progress, history, rpc, type Hold } from "./network.ts";
+import {
+  quote,
+  progress,
+  history,
+  verifyExpiry,
+  rpc,
+  type Hold,
+} from "./network.ts";
 import qr from "./qrcode-generator.cjs";
 declare const chrome: {
   storage: {
@@ -95,6 +102,7 @@ async function lock() {
   s?.key.fill(0);
   s?.release();
   modal.close();
+  resetExpiry();
   reset();
   show("wallet", false);
   show("lock", false);
@@ -325,7 +333,14 @@ async function activity() {
     if (valid(s)) text("rows", "Activity unavailable. Try again.");
   }
 }
+function resetExpiry() {
+  show("reviewExpiry", false);
+  show("releasePanel", false);
+  input("releasePassword").value = "";
+  input("checkedHistory").checked = false;
+}
 function receipt(s: Session, title: string) {
+  resetExpiry();
   show("pending");
   text("state", title);
   text("hash", s.hold!.hash);
@@ -338,6 +353,8 @@ async function poll(s: Session) {
   try {
     const count = await progress(s.a, h);
     if (!valid(s) || s.hold !== h) return;
+    if (count < 0) show("reviewExpiry", el("releasePanel").hidden);
+    else resetExpiry();
     if (count === 2) {
       await db.remove("hold:" + s.a);
       if (!valid(s)) return;
@@ -352,11 +369,75 @@ async function poll(s: Session) {
         : count + " / 2 confirmations",
     );
   } catch {
-    if (valid(s)) text("progress", "Unverified · retrying. Do not resend.");
+    if (valid(s)) {
+      resetExpiry();
+      text("progress", "Unverified · retrying. Do not resend.");
+    }
   } finally {
     s.polling = false;
   }
 }
+async function reviewExpiry(clear: boolean) {
+  const s = session(),
+    h = s.hold,
+    id = "hold:" + s.a;
+  check(
+    h && !s.polling && !document.hidden,
+    "Wait for verification and try again",
+  );
+  s.polling = true;
+  try {
+    if (clear) {
+      const password = input("releasePassword").value;
+      input("releasePassword").value = "";
+      check(
+        !el("releasePanel").hidden &&
+          input("checkedHistory").checked &&
+          password,
+        "Check history independently and enter your password.",
+      );
+      const key = await openVault(bytes(s.v.data, 104), password);
+      try {
+        check(address(key) === s.a);
+      } finally {
+        key.fill(0);
+      }
+    }
+    check(valid(s) && s.hold === h && !document.hidden);
+    await verifyExpiry(h);
+    const saved = (await db.get(id))[id];
+    check(
+      valid(s) &&
+        !document.hidden &&
+        s.hold === h &&
+        saved?.hash === h.hash &&
+        saved.pin === h.pin &&
+        saved.ref === h.ref,
+      "Pending record changed. Lock and reopen.",
+    );
+    if (!clear) {
+      resetExpiry();
+      show("releasePanel");
+      return;
+    }
+    check(input("checkedHistory").checked && !el("releasePanel").hidden);
+    await db.remove(id);
+    if (!valid(s)) return;
+    s.hold = undefined;
+    resetExpiry();
+    text("state", "Expired local hold cleared");
+    text("progress", "No payment was sent or cancelled.");
+    void refresh(s);
+  } finally {
+    s.polling = false;
+  }
+}
+action("reviewExpiry", () => reviewExpiry(false));
+action("releaseHold", () => reviewExpiry(true));
+action("keepHold", () => {
+  resetExpiry();
+  void poll(session());
+});
 function prepare() {
   const s = session();
   check(!s.hold, "Resolve the pending transfer first.");

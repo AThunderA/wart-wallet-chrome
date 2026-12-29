@@ -1718,10 +1718,10 @@
     }
   });
 
-  // node_modules/@noble/hashes/esm/crypto.js
+  // ../WartChrome/node_modules/@noble/hashes/esm/crypto.js
   var crypto2 = typeof globalThis === "object" && "crypto" in globalThis ? globalThis.crypto : void 0;
 
-  // node_modules/@noble/hashes/esm/utils.js
+  // ../WartChrome/node_modules/@noble/hashes/esm/utils.js
   function isBytes(a) {
     return a instanceof Uint8Array || ArrayBuffer.isView(a) && a.constructor.name === "Uint8Array";
   }
@@ -1899,7 +1899,7 @@
     throw new Error("crypto.getRandomValues must be defined");
   }
 
-  // node_modules/@noble/hashes/esm/_md.js
+  // ../WartChrome/node_modules/@noble/hashes/esm/_md.js
   function setBigUint64(view, byteOffset, value, isLE2) {
     if (typeof view.setBigUint64 === "function")
       return view.setBigUint64(byteOffset, value, isLE2);
@@ -2019,7 +2019,7 @@
     1541459225
   ]);
 
-  // node_modules/@noble/hashes/esm/sha2.js
+  // ../WartChrome/node_modules/@noble/hashes/esm/sha2.js
   var SHA256_K = /* @__PURE__ */ Uint32Array.from([
     1116352408,
     1899447441,
@@ -2159,7 +2159,7 @@
   };
   var sha256 = /* @__PURE__ */ createHasher(() => new SHA256());
 
-  // node_modules/@noble/hashes/esm/hmac.js
+  // ../WartChrome/node_modules/@noble/hashes/esm/hmac.js
   var HMAC = class extends Hash {
     constructor(hash, _key) {
       super();
@@ -2227,7 +2227,7 @@
   var hmac = (hash, key, message) => new HMAC(hash, key).update(message).digest();
   hmac.create = (hash, key) => new HMAC(hash, key);
 
-  // node_modules/@noble/curves/esm/utils.js
+  // ../WartChrome/node_modules/@noble/curves/esm/utils.js
   var _0n = /* @__PURE__ */ BigInt(0);
   var _1n = /* @__PURE__ */ BigInt(1);
   function _abool2(value, title = "") {
@@ -2380,7 +2380,7 @@
     };
   }
 
-  // node_modules/@noble/curves/esm/abstract/modular.js
+  // ../WartChrome/node_modules/@noble/curves/esm/abstract/modular.js
   var _0n2 = BigInt(0);
   var _1n2 = BigInt(1);
   var _2n = /* @__PURE__ */ BigInt(2);
@@ -2725,7 +2725,7 @@
     return isLE2 ? numberToBytesLE(reduced, fieldLen) : numberToBytesBE(reduced, fieldLen);
   }
 
-  // node_modules/@noble/curves/esm/abstract/curve.js
+  // ../WartChrome/node_modules/@noble/curves/esm/abstract/curve.js
   var _0n3 = BigInt(0);
   var _1n3 = BigInt(1);
   function negateCt(condition, item) {
@@ -3003,7 +3003,7 @@
     return { CURVE, Fp, Fn };
   }
 
-  // node_modules/@noble/curves/esm/abstract/weierstrass.js
+  // ../WartChrome/node_modules/@noble/curves/esm/abstract/weierstrass.js
   var divNearest = (num, den) => (num + (num >= 0 ? den : -den) / _2n2) / den;
   function _splitEndoScalar(k, basis, n) {
     const [[a1, b1], [a2, b2]] = basis;
@@ -4017,13 +4017,13 @@
     return _ecdsa_new_output_to_legacy(c, signs);
   }
 
-  // node_modules/@noble/curves/esm/_shortw_utils.js
+  // ../WartChrome/node_modules/@noble/curves/esm/_shortw_utils.js
   function createCurve(curveDef, defHash) {
     const create = (hash) => weierstrass({ ...curveDef, hash });
     return { ...create(defHash), create };
   }
 
-  // node_modules/@noble/curves/esm/secp256k1.js
+  // ../WartChrome/node_modules/@noble/curves/esm/secp256k1.js
   var secp256k1_CURVE = {
     p: BigInt("0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffc2f"),
     n: BigInt("0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141"),
@@ -4066,10 +4066,10 @@
   var Fpk1 = Field(secp256k1_CURVE.p, { sqrt: sqrtMod });
   var secp256k1 = createCurve({ ...secp256k1_CURVE, Fp: Fpk1, lowS: true, endo: secp256k1_ENDO }, sha256);
 
-  // node_modules/@noble/hashes/esm/sha256.js
+  // ../WartChrome/node_modules/@noble/hashes/esm/sha256.js
   var sha2562 = sha256;
 
-  // node_modules/@noble/hashes/esm/legacy.js
+  // ../WartChrome/node_modules/@noble/hashes/esm/legacy.js
   var Rho160 = /* @__PURE__ */ Uint8Array.from([
     7,
     4,
@@ -4187,10 +4187,10 @@
   };
   var ripemd160 = /* @__PURE__ */ createHasher(() => new RIPEMD160());
 
-  // node_modules/@noble/hashes/esm/ripemd160.js
+  // ../WartChrome/node_modules/@noble/hashes/esm/ripemd160.js
   var ripemd1602 = ripemd160;
 
-  // node_modules/@noble/hashes/esm/pbkdf2.js
+  // ../WartChrome/node_modules/@noble/hashes/esm/pbkdf2.js
   function pbkdf2Init(hash, _password, _salt, _opts) {
     ahash(hash);
     const opts = checkOpts({ dkLen: 32, asyncTick: 10 }, _opts);
@@ -4235,7 +4235,7 @@
     return pbkdf2Output(PRF, PRFSalt, DK, prfW, u);
   }
 
-  // node_modules/@noble/hashes/esm/scrypt.js
+  // ../WartChrome/node_modules/@noble/hashes/esm/scrypt.js
   function XorAndSalsa(prev, pi, input2, ii, out, oi) {
     let y00 = prev[pi++] ^ input2[ii++], y01 = prev[pi++] ^ input2[ii++];
     let y02 = prev[pi++] ^ input2[ii++], y03 = prev[pi++] ^ input2[ii++];
@@ -4575,6 +4575,8 @@
     );
     if (path.startsWith("/transaction/lookup/") && r.code === 57 && r.error === "not found")
       return null;
+    if (/^\/account\/[a-f0-9]{48}\/history\/9223372036854775807$/.test(path) && r.code === 57 && r.error === "not found")
+      return { perBlock: [] };
     check(r.code === 0 && r.error == null && r.data, "Node rejected request");
     return r.data;
   }
@@ -4609,7 +4611,7 @@
       );
       const balance = units(b.balance);
       check(
-        b.address.toLowerCase() === a && balance === exact(b.balanceE8),
+        (b.address === null ? b.accountId === null && balance === 0n : typeof b.address === "string" && b.address.toLowerCase() === a) && balance === exact(b.balanceE8),
         "Balance mismatch"
       );
       let fee = 0n;
@@ -4621,10 +4623,18 @@
           "Invalid network fee"
         );
       }
-      return { balance, fee, height, ref, pin: h.pinHash, hash: h.hash };
+      return {
+        missing: b.address === null,
+        balance,
+        fee,
+        height,
+        ref,
+        pin: h.pinHash,
+        hash: h.hash
+      };
     });
     check(
-      x.balance === y.balance && x.ref === y.ref && x.pin === y.pin && Math.abs(x.height - y.height) <= 2 && (x.height !== y.height || x.hash === y.hash),
+      x.missing === y.missing && x.balance === y.balance && x.ref === y.ref && x.pin === y.pin && Math.abs(x.height - y.height) <= 2 && (x.height !== y.height || x.hash === y.hash),
       "Nodes disagree. Try again later."
     );
     return { ...x, fee: x.fee > y.fee ? x.fee : y.fee };
@@ -4635,11 +4645,45 @@
     check(x.hash === y.hash, "Block mismatch");
     return x.hash;
   }
+  async function verifyExpiry(hold) {
+    bytes(hold.hash, 32);
+    bytes(hold.pin, 32);
+    check(uint(hold.ref) > 0 && hold.ref % 32 === 0, "Invalid pending record");
+    const heads = await both((i) => rpc(i, "/chain/head"));
+    for (const h of heads) {
+      const height = uint(h.height), ref = uint(h.pinHeight);
+      bytes(h.hash, 32);
+      bytes(h.pinHash, 32);
+      check(
+        h.synced === true && ref > 0 && ref % 32 === 0 && height >= ref && height - ref <= 32,
+        "Unsynced chain"
+      );
+      check(
+        height > hold.ref + 8300,
+        "Hold not expired. Wait more than 8,300 blocks from the payment pin."
+      );
+    }
+    const [x, y] = heads;
+    check(
+      Math.abs(x.height - y.height) <= 2 && x.pinHeight === y.pinHeight && x.pinHash === y.pinHash,
+      "Nodes disagree"
+    );
+    const lower = x.height <= y.height ? x : y;
+    check(
+      (x.height !== y.height || x.hash === y.hash) && await block(lower.height) === lower.hash && await block(lower.pinHeight) === lower.pinHash,
+      "Chain disagreement"
+    );
+    const replies = await both((i) => rpc(i, "/transaction/lookup/" + hold.hash));
+    check(
+      replies.every((r) => r === null),
+      "Transaction found. Hold retained."
+    );
+  }
   async function progress(a, hold) {
     bytes(hold.hash, 32);
     const pair = await both((i) => rpc(i, "/transaction/lookup/" + hold.hash));
     if (pair.every((v) => v === null)) return -1;
-    let height = 0, count = 2;
+    let height, count = 2;
     for (const r of pair) {
       const t = r?.transaction;
       check(
@@ -4648,7 +4692,7 @@
       );
       const h = uint(t.blockHeight);
       check(
-        (!height || h === height) && t.pinHeight === hold.ref && h > hold.ref && h - hold.ref <= 8192
+        (height === void 0 || h === height) && t.pinHeight === hold.ref && (h === 0 ? t.confirmations === 0 : h > hold.ref && h - hold.ref <= 8192 && uint(t.confirmations) > 0)
       );
       height = h;
       const n = units(t.amount), f = units(t.fee);
@@ -4658,15 +4702,31 @@
       count = Math.min(count, uint(t.confirmations));
     }
     check(await block(hold.ref) === hold.pin);
-    await block(height);
+    if (height) await block(height);
     return count;
   }
   async function history(a) {
     recipient(a);
     const rows = [];
-    for (const b of (await rpc(0, "/account/" + a + "/history/9223372036854775807")).perBlock) {
-      for (const group of ["transfers", "rewards"])
-        for (const t of b.body.transactions[group] ?? []) {
+    const { perBlock } = await rpc(
+      0,
+      "/account/" + a + "/history/9223372036854775807"
+    );
+    check(Array.isArray(perBlock), "Invalid history");
+    for (const b of perBlock) {
+      const groups = b.transactions;
+      uint(b.height);
+      check(
+        groups && (Array.isArray(groups.transfers) || Array.isArray(groups.rewards)),
+        "Invalid transactions"
+      );
+      for (const group of ["transfers", "rewards"]) {
+        const entries = groups[group];
+        if (entries === void 0) continue;
+        check(Array.isArray(entries), "Invalid entries");
+        for (const t of entries) {
+          recipient(t.toAddress);
+          if (group === "transfers") recipient(t.fromAddress);
           const incoming = t.toAddress.toLowerCase() === a;
           if (!incoming && t.fromAddress?.toLowerCase() !== a) continue;
           bytes(t.txHash, 32);
@@ -4678,6 +4738,7 @@
           ]);
           if (rows.length === 15) return rows;
         }
+      }
     }
     return rows;
   }
@@ -4742,6 +4803,7 @@
     s?.key.fill(0);
     s?.release();
     modal.close();
+    resetExpiry();
     reset();
     show("wallet", false);
     show("lock", false);
@@ -4957,7 +5019,14 @@
       if (valid(s)) text("rows", "Activity unavailable. Try again.");
     }
   }
+  function resetExpiry() {
+    show("reviewExpiry", false);
+    show("releasePanel", false);
+    input("releasePassword").value = "";
+    input("checkedHistory").checked = false;
+  }
   function receipt(s, title) {
+    resetExpiry();
     show("pending");
     text("state", title);
     text("hash", s.hold.hash);
@@ -4970,6 +5039,8 @@
     try {
       const count = await progress(s.a, h);
       if (!valid(s) || s.hold !== h) return;
+      if (count < 0) show("reviewExpiry", el("releasePanel").hidden);
+      else resetExpiry();
       if (count === 2) {
         await db.remove("hold:" + s.a);
         if (!valid(s)) return;
@@ -4982,11 +5053,66 @@
         count < 0 ? "Not yet found \xB7 do not resend" : count + " / 2 confirmations"
       );
     } catch {
-      if (valid(s)) text("progress", "Unverified \xB7 retrying. Do not resend.");
+      if (valid(s)) {
+        resetExpiry();
+        text("progress", "Unverified \xB7 retrying. Do not resend.");
+      }
     } finally {
       s.polling = false;
     }
   }
+  async function reviewExpiry(clear) {
+    const s = session(), h = s.hold, id = "hold:" + s.a;
+    check(
+      h && !s.polling && !document.hidden,
+      "Wait for verification and try again"
+    );
+    s.polling = true;
+    try {
+      if (clear) {
+        const password = input("releasePassword").value;
+        input("releasePassword").value = "";
+        check(
+          !el("releasePanel").hidden && input("checkedHistory").checked && password,
+          "Check history independently and enter your password."
+        );
+        const key = await openVault(bytes(s.v.data, 104), password);
+        try {
+          check(address(key) === s.a);
+        } finally {
+          key.fill(0);
+        }
+      }
+      check(valid(s) && s.hold === h && !document.hidden);
+      await verifyExpiry(h);
+      const saved = (await db.get(id))[id];
+      check(
+        valid(s) && !document.hidden && s.hold === h && saved?.hash === h.hash && saved.pin === h.pin && saved.ref === h.ref,
+        "Pending record changed. Lock and reopen."
+      );
+      if (!clear) {
+        resetExpiry();
+        show("releasePanel");
+        return;
+      }
+      check(input("checkedHistory").checked && !el("releasePanel").hidden);
+      await db.remove(id);
+      if (!valid(s)) return;
+      s.hold = void 0;
+      resetExpiry();
+      text("state", "Expired local hold cleared");
+      text("progress", "No payment was sent or cancelled.");
+      void refresh(s);
+    } finally {
+      s.polling = false;
+    }
+  }
+  action("reviewExpiry", () => reviewExpiry(false));
+  action("releaseHold", () => reviewExpiry(true));
+  action("keepHold", () => {
+    resetExpiry();
+    void poll(session());
+  });
   function prepare() {
     const s = session();
     check(!s.hold, "Resolve the pending transfer first.");

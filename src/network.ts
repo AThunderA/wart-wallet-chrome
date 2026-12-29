@@ -53,6 +53,12 @@ export async function rpc(i: number, path: string, tx?: object) {
     r.error === "not found"
   )
     return null;
+  if (
+    /^\/account\/[a-f0-9]{48}\/history\/9223372036854775807$/.test(path) &&
+    r.code === 57 &&
+    r.error === "not found"
+  )
+    return { perBlock: [] };
   check(r.code === 0 && r.error == null && r.data, "Node rejected request");
   return r.data;
 }
@@ -92,7 +98,10 @@ export async function quote(a: string, fees = true): Promise<Quote> {
     );
     const balance = units(b.balance);
     check(
-      b.address.toLowerCase() === a && balance === exact(b.balanceE8),
+      (b.address === null
+        ? b.accountId === null && balance === 0n
+        : typeof b.address === "string" && b.address.toLowerCase() === a) &&
+        balance === exact(b.balanceE8),
       "Balance mismatch",
     );
     let fee = 0n;
@@ -107,10 +116,19 @@ export async function quote(a: string, fees = true): Promise<Quote> {
         "Invalid network fee",
       );
     }
-    return { balance, fee, height, ref, pin: h.pinHash, hash: h.hash };
+    return {
+      missing: b.address === null,
+      balance,
+      fee,
+      height,
+      ref,
+      pin: h.pinHash,
+      hash: h.hash,
+    };
   });
   check(
-    x.balance === y.balance &&
+    x.missing === y.missing &&
+      x.balance === y.balance &&
       x.ref === y.ref &&
       x.pin === y.pin &&
       Math.abs(x.height - y.height) <= 2 &&
@@ -126,11 +144,55 @@ async function block(h: number) {
   check(x.hash === y.hash, "Block mismatch");
   return x.hash;
 }
+// Manual recovery only. Neither elapsed wall time nor one node is sufficient.
+export async function verifyExpiry(hold: Hold) {
+  bytes(hold.hash, 32);
+  bytes(hold.pin, 32);
+  check(uint(hold.ref) > 0 && hold.ref % 32 === 0, "Invalid pending record");
+  const heads = await both((i) => rpc(i, "/chain/head"));
+  for (const h of heads) {
+    const height = uint(h.height),
+      ref = uint(h.pinHeight);
+    bytes(h.hash, 32);
+    bytes(h.pinHash, 32);
+    check(
+      h.synced === true &&
+        ref > 0 &&
+        ref % 32 === 0 &&
+        height >= ref &&
+        height - ref <= 32,
+      "Unsynced chain",
+    );
+    check(
+      height > hold.ref + 8300,
+      "Hold not expired. Wait more than 8,300 blocks from the payment pin.",
+    );
+  }
+  const [x, y] = heads;
+  check(
+    Math.abs(x.height - y.height) <= 2 &&
+      x.pinHeight === y.pinHeight &&
+      x.pinHash === y.pinHash,
+    "Nodes disagree",
+  );
+  const lower = x.height <= y.height ? x : y;
+  check(
+    (x.height !== y.height || x.hash === y.hash) &&
+      (await block(lower.height)) === lower.hash &&
+      (await block(lower.pinHeight)) === lower.pinHash,
+    "Chain disagreement",
+  );
+  const replies = await both((i) => rpc(i, "/transaction/lookup/" + hold.hash));
+  check(
+    replies.every((r) => r === null),
+    "Transaction found. Hold retained.",
+  );
+}
 export async function progress(a: string, hold: Hold) {
   bytes(hold.hash, 32);
   const pair = await both((i) => rpc(i, "/transaction/lookup/" + hold.hash));
   if (pair.every((v) => v === null)) return -1;
-  let height = 0,
+  let height: number | undefined,
     count = 2;
   for (const r of pair) {
     const t = r?.transaction;
@@ -142,10 +204,11 @@ export async function progress(a: string, hold: Hold) {
     );
     const h = uint(t.blockHeight);
     check(
-      (!height || h === height) &&
+      (height === undefined || h === height) &&
         t.pinHeight === hold.ref &&
-        h > hold.ref &&
-        h - hold.ref <= 8192,
+        (h === 0
+          ? t.confirmations === 0
+          : h > hold.ref && h - hold.ref <= 8192 && uint(t.confirmations) > 0),
     );
     height = h;
     const n = units(t.amount),
@@ -159,17 +222,32 @@ export async function progress(a: string, hold: Hold) {
     count = Math.min(count, uint(t.confirmations));
   }
   check((await block(hold.ref)) === hold.pin);
-  await block(height);
+  if (height) await block(height);
   return count;
 }
 export async function history(a: string) {
   recipient(a);
   const rows: string[][] = [];
-  for (const b of (
-    await rpc(0, "/account/" + a + "/history/9223372036854775807")
-  ).perBlock) {
-    for (const group of ["transfers", "rewards"])
-      for (const t of b.body.transactions[group] ?? []) {
+  const { perBlock } = await rpc(
+    0,
+    "/account/" + a + "/history/9223372036854775807",
+  );
+  check(Array.isArray(perBlock), "Invalid history");
+  for (const b of perBlock) {
+    const groups = b.transactions;
+    uint(b.height);
+    check(
+      groups &&
+        (Array.isArray(groups.transfers) || Array.isArray(groups.rewards)),
+      "Invalid transactions",
+    );
+    for (const group of ["transfers", "rewards"]) {
+      const entries = groups[group];
+      if (entries === undefined) continue;
+      check(Array.isArray(entries), "Invalid entries");
+      for (const t of entries) {
+        recipient(t.toAddress);
+        if (group === "transfers") recipient(t.fromAddress);
         const incoming = t.toAddress.toLowerCase() === a;
         if (!incoming && t.fromAddress?.toLowerCase() !== a) continue;
         bytes(t.txHash, 32);
@@ -181,6 +259,7 @@ export async function history(a: string) {
         ]);
         if (rows.length === 15) return rows;
       }
+    }
   }
   return rows;
 }

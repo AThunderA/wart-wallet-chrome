@@ -132,5 +132,56 @@ test("bundled UI: create, review, cancel, price change, timeout, hold, lock and 
   await wait();
   assert.equal(dom.hash.textContent, db["hold:" + a].hash);
   assert.equal(posts, 1);
+  assert.equal(dom.reviewExpiry.hidden, false);
+  await click("reviewExpiry");
+  assert.equal(dom.releasePanel.hidden, true);
+  const previous = global.fetch;
+  let late = false;
+  global.fetch = async (url, opt) => {
+    if (url.endsWith("/head"))
+      return Response.json({
+        code: 0,
+        data: {
+          height: 8397,
+          hash: "ab".repeat(32),
+          pinHeight: 8384,
+          pinHash: "aa".repeat(32),
+          synced: true,
+        },
+      });
+    if (url.endsWith("/hash"))
+      return Response.json({
+        code: 0,
+        data: { hash: (url.includes("/8397/") ? "ab" : "aa").repeat(32) },
+      });
+    if (late && url.includes("/lookup/"))
+      return Response.json({ code: 0, data: { transaction: {} } });
+    return previous(url, opt);
+  };
+  await click("reviewExpiry");
+  assert.equal(dom.releasePanel.hidden, false);
+  const id = "hold:" + a,
+    saved = db[id];
+  const clear = async (pw = "test only 🔑") => {
+    dom.releasePassword.value = pw;
+    await click("releaseHold");
+  };
+  await clear();
+  assert.deepEqual(db[id], saved);
+  dom.checkedHistory.checked = true;
+  await clear("incorrect");
+  assert.deepEqual(db[id], saved);
+  late = true;
+  await clear();
+  assert.deepEqual(db[id], saved);
+  late = false;
+  db[id] = { ...saved, hash: "ff".repeat(32) };
+  await clear();
+  assert.ok(db[id]);
+  db[id] = saved;
+  await clear();
+  assert.equal(db[id], undefined, dom.notice.textContent);
+  assert.equal(dom.releasePanel.hidden, true);
+  assert.equal(posts, 1);
   await click("lock");
 });

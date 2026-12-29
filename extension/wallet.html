@@ -9,7 +9,7 @@
   <body>
     <header>
       <img src="circle_yellow.png" width="38" height="38" alt="" /><b>WART</b
-      ><span class="tag">BETA 0.1</span><span class="space"></span
+      ><span class="tag">BETA 0.2</span><span class="space"></span
       ><small>Legacy mainnet</small><button id="lock" hidden>Lock</button>
     </header>
     <main>
@@ -46,14 +46,12 @@
               id="pwd"
               type="password"
               autocomplete="new-password"
-              maxlength="256"
           /></label>
           <label id="againlabel"
             >Repeat password<input
               id="again"
               type="password"
               autocomplete="new-password"
-              maxlength="256"
           /></label>
           <p id="hint"></p>
           <div class="row">
@@ -83,6 +81,26 @@
         <div id="pending" hidden>
           <b id="state"></b><code id="hash"></code><small id="progress"></small
           ><button id="copyhash">Copy ID</button>
+          <button hidden id="reviewExpiry">Check expired hold</button>
+          <div hidden id="releasePanel">
+            <p>
+              Check this transaction ID independently in a block explorer.
+              Clearing the local hold cannot cancel a payment. Sending again may
+              pay twice.
+            </p>
+            <label
+              ><input type="checkbox" id="checkedHistory" /> I checked the chain
+              and found no payment.</label
+            >
+            <label
+              >Wallet password<input
+                id="releasePassword"
+                type="password"
+                autocomplete="off"
+            /></label>
+            <button id="releaseHold">Recheck both nodes and clear hold</button>
+            <button id="keepHold">Keep hold</button>
+          </div>
         </div>
         <nav>
           <button id="receive">Receive</button><button id="send">Send</button
