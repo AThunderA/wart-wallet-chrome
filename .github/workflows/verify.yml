@@ -1,0 +1,40 @@
+name: Verify build
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    timeout-minutes: 20
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '24'
+      - name: Typecheck, rebuild and test
+        run: |
+          npm install --no-audit --no-fund --ignore-scripts
+          npx --no-install tsc --noEmit
+          npm run build
+          git diff --exit-code --stat -- extension
+          npm test
+      - name: Package and inspect extracted extension
+        run: |
+          (cd extension && zip -qr ../wallet.zip .)
+          unzip -tq wallet.zip
+          unzip -q wallet.zip -d unpacked
+          diff -qr extension unpacked
+          node --check unpacked/wallet.js
+          node --check unpacked/launch.js
+          node --input-type=commonjs <<'JS'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const manifest = require('./unpacked/manifest.json');
+          assert.equal(manifest.version, require('./package.json').version);
+          assert.equal(manifest.manifest_version, 3);
+          for (const name of [manifest.background.service_worker, ...Object.values(manifest.icons), 'wallet.html','wallet.js','style.css']) {
+            assert.ok(fs.statSync('unpacked/' + name).size > 0);
+          }
+          JS
